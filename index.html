@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI声乐教练 - Web演示版 (增强版)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: linear-gradient(135deg, #FFF8E7 0%, #FFFFF0 50%, #F4E4C1 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 414px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(62, 39, 35, 0.2);
+            overflow: hidden;
+        }
+
+        /* 顶部标题栏 */
+        .header {
+            background: linear-gradient(135deg, #800020, #5C0011);
+            color: #FFF8E7;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .title {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            font-style: italic;
+            color: #F4E4C1;
+            margin-bottom: 16px;
+        }
+
+        .divider {
+            width: 100px;
+            height: 2px;
+            background: #D4AF37;
+            margin: 16px auto;
+        }
+
+        .tagline {
+            font-size: 12px;
+            color: #FFF8E7;
+            letter-spacing: 2px;
+        }
+
+        .version-badge {
+            display: inline-block;
+            background: #D4AF37;
+            color: #800020;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 12px;
+            margin-top: 12px;
+        }
+
+        /* 内容区域 */
+        .content {
+            padding: 20px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #FFF8E7, #FFFFF0);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid #F4E4C1;
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+        }
+
+        .card-burgundy {
+            background: linear-gradient(135deg, #800020, #5C0011);
+            color: #FFF8E7;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #800020;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .card-burgundy .section-title {
+            color: #FFF8E7;
+        }
+
+        /* 按钮 */
+        .button {
+            background: linear-gradient(135deg, #D4AF37, #B8860B);
+            color: #FFF8E7;
+            padding: 16px 24px;
+            border-radius: 12px;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(212, 175, 55, 0.4);
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        /* 练习卡片网格 */
+        .technique-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .technique-card {
+            background: linear-gradient(135deg, rgba(255, 248, 231, 0.9), rgba(255, 255, 240, 0.85));
+            border: 1px solid #F4E4C1;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: 0 2px 8px rgba(62, 39, 35, 0.1);
+        }
+
+        .technique-card:hover {
+            transform: scale(1.05);
+        }
+
+        .technique-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .technique-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #3E2723;
+            margin-bottom: 4px;
+        }
+
+        .technique-description {
+            font-size: 12px;
+            color: #8D6E63;
+        }
+
+        .module-description {
+            font-size: 14px;
+            color: #5D4037;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        /* 新功能标签 */
+        .new-badge {
+            display: inline-block;
+            background: #4CAF50;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        /* 练习页面 */
+        .practice-screen {
+            display: none;
+            padding: 20px;
+        }
+
+        .practice-header {
+            background: linear-gradient(135deg, #800020, #5C0011);
+            color: #FFF8E7;
+            padding: 24px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .practice-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 16px;
+        }
+
+        .score-container {
+            display: flex;
+            justify-content: center;
+            align-items: baseline;
+            margin-top: 16px;
+        }
+
+        .score-label {
+            font-size: 14px;
+            margin-right: 8px;
+        }
+
+        .score-value {
+            font-size: 48px;
+            font-weight: bold;
+            color: #D4AF37;
+        }
+
+        .score-out {
+            font-size: 20px;
+            margin-left: 4px;
+        }
+
+        /* 摄像头预览 */
+        .camera-container {
+            background: #3E2723;
+            aspect-ratio: 3/4;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFF8E7;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .camera-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        /* 音高可视化 */
+        .pitch-visualizer {
+            background: rgba(255, 248, 231, 0.9);
+            border: 1px solid #F4E4C1;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .note-display {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 16px;
+            background: rgba(255, 248, 231, 0.9);
+            border-radius: 12px;
+            border: 1px solid #F4E4C1;
+            margin-bottom: 16px;
+        }
+
+        .note-item {
+            text-align: center;
+        }
+
+        .note-label {
+            font-size: 10px;
+            color: #5D4037;
+        }
+
+        .note-value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #800020;
+        }
+
+        .current-note {
+            color: #D4AF37;
+        }
+
+        .cents-value {
+            font-size: 12px;
+            color: #8D6E63;
+            font-family: monospace;
+        }
+
+        /* 音准指示器 */
+        .pitch-meter {
+            position: relative;
+            height: 60px;
+            background: rgba(255, 248, 231, 0.9);
+            border: 2px solid #B8860B;
+            border-radius: 8px;
+            margin: 16px 0;
+        }
+
+        .center-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #800020;
+        }
+
+        .pitch-indicator {
+            position: absolute;
+            left: 50%;
+            top: 10px;
+            width: 4px;
+            height: 40px;
+            background: #4CAF50;
+            border-radius: 2px;
+            transition: left 0.3s ease, background 0.3s ease;
+        }
+
+        .scale-marks {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 8px;
+            font-size: 10px;
+            color: #5D4037;
+            font-family: monospace;
+        }
+
+        .accuracy-label {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+            color: #4CAF50;
+            margin: 12px 0;
+        }
+
+        /* 指标条 */
+        .metric-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .metric-label {
+            font-size: 14px;
+            color: #3E2723;
+            width: 80px;
+        }
+
+        .bar-container {
+            flex: 1;
+            height: 20px;
+            background: #D7CCC8;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #F4E4C1;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: #50C878;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .metric-value {
+            font-size: 12px;
+            color: #5D4037;
+            font-family: monospace;
+            width: 40px;
+            text-align: right;
+        }
+
+        /* 反馈面板 */
+        .feedback-section {
+            background: rgba(255, 248, 231, 0.9);
+            border: 1px solid #F4E4C1;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .feedback-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #800020;
+            margin-bottom: 12px;
+        }
+
+        .feedback-text {
+            background: rgba(76, 175, 80, 0.1);
+            border: 1px solid #F4E4C1;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 14px;
+            color: #4CAF50;
+            line-height: 1.6;
+            margin-top: 12px;
+        }
+
+        .feedback-warning {
+            background: rgba(255, 152, 0, 0.1);
+            color: #FF9800;
+        }
+
+        .feedback-error {
+            background: rgba(244, 67, 54, 0.1);
+            color: #F44336;
+        }
+
+        /* 建议卡片 */
+        .suggestion-card {
+            background: rgba(255, 248, 231, 0.9);
+            border-left: 4px solid #D4AF37;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .priority-badge {
+            display: inline-block;
+            background: #F44336;
+            color: white;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+
+        .suggestion-message {
+            font-size: 14px;
+            font-weight: 600;
+            color: #3E2723;
+            margin-bottom: 4px;
+        }
+
+        .suggestion-action {
+            font-size: 13px;
+            color: #5D4037;
+            line-height: 1.5;
+        }
+
+        /* 呼吸分析样式 */
+        .breathing-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .breath-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            transition: transform 0.5s ease, background 0.3s ease;
+        }
+
+        .breath-circle.inhale {
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+            transform: scale(1.2);
+        }
+
+        .breath-circle.exhale {
+            background: linear-gradient(135deg, #D4AF37, #B8860B);
+            transform: scale(0.9);
+        }
+
+        .breath-circle.hold {
+            background: linear-gradient(135deg, #800020, #5C0011);
+            transform: scale(1);
+        }
+
+        .breath-type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .breath-type-good {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4CAF50;
+            border: 2px solid #4CAF50;
+        }
+
+        .breath-type-warning {
+            background: rgba(255, 152, 0, 0.2);
+            color: #FF9800;
+            border: 2px solid #FF9800;
+        }
+
+        .breath-type-error {
+            background: rgba(244, 67, 54, 0.2);
+            color: #F44336;
+            border: 2px solid #F44336;
+        }
+
+        /* 共鸣腔可视化 */
+        .resonance-body {
+            position: relative;
+            height: 200px;
+            background: linear-gradient(135deg, #FFF8E7, #FFFFF0);
+            border-radius: 12px;
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .cavity-zone {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+            transition: opacity 0.3s, transform 0.3s;
+        }
+
+        .cavity-head {
+            top: 10px;
+            left: 30%;
+            width: 40%;
+            height: 50px;
+            background: rgba(156, 39, 176, 0.7);
+            border: 2px solid #9C27B0;
+        }
+
+        .cavity-nasal {
+            top: 55px;
+            left: 35%;
+            width: 30%;
+            height: 25px;
+            background: rgba(33, 150, 243, 0.7);
+            border: 2px solid #2196F3;
+            font-size: 10px;
+        }
+
+        .cavity-oral {
+            top: 75px;
+            left: 25%;
+            width: 50%;
+            height: 45px;
+            background: rgba(76, 175, 80, 0.7);
+            border: 2px solid #4CAF50;
+        }
+
+        .cavity-chest {
+            top: 125px;
+            left: 15%;
+            width: 70%;
+            height: 65px;
+            background: rgba(255, 87, 34, 0.7);
+            border: 2px solid #FF5722;
+        }
+
+        .dominant-badge {
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            background: #D4AF37;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* 音色特质显示 */
+        .timbre-display {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .timbre-primary {
+            background: linear-gradient(135deg, #D4AF37, #B8860B);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .timbre-secondary {
+            background: #F4E4C1;
+            color: #5D4037;
+            padding: 12px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .register-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .register-chest { background: #FF5722; }
+        .register-mix { background: #D4AF37; }
+        .register-head { background: #9C27B0; }
+
+        /* 投射力圆环 */
+        .projection-grid {
+            display: flex;
+            justify-content: space-around;
+            margin: 16px 0;
+        }
+
+        .projection-item {
+            text-align: center;
+        }
+
+        .projection-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 4px solid;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 0 auto 8px;
+            background: white;
+        }
+
+        .projection-label {
+            font-size: 12px;
+            color: #5D4037;
+        }
+
+        /* 底部说明 */
+        .footer {
+            text-align: center;
+            padding: 24px;
+            font-size: 14px;
+            color: #5D4037;
+            font-style: italic;
+        }
+
+        .back-button {
+            background: #800020;
+            margin-bottom: 16px;
+        }
+
+        /* 动画 */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(0.9); }
+            50% { transform: scale(1.2); }
+        }
+
+        .live-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #4CAF50;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .breathing-animation {
+            animation: breathe 4s ease-in-out infinite;
+        }
+
+        /* 诊断面板 */
+        .diagnosis-panel {
+            background: linear-gradient(135deg, #FFF8E7, #FFFFF0);
+            border: 2px solid;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .diagnosis-none { border-color: #4CAF50; }
+        .diagnosis-mild { border-color: #8BC34A; }
+        .diagnosis-moderate { border-color: #FF9800; }
+        .diagnosis-severe { border-color: #F44336; }
+
+        .diagnosis-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .diagnosis-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: #3E2723;
+        }
+
+        .diagnosis-focus {
+            font-size: 12px;
+            color: #5D4037;
+            margin-top: 4px;
+        }
+
+        /* 波形显示 */
+        .waveform {
+            display: flex;
+            align-items: flex-end;
+            height: 60px;
+            background: white;
+            border-radius: 8px;
+            padding: 4px;
+            gap: 2px;
+            margin-bottom: 12px;
+        }
+
+        .wave-bar {
+            flex: 1;
+            background: #D4AF37;
+            border-radius: 2px;
+            min-width: 4px;
+            transition: height 0.1s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- 主页面 -->
+    <div class="container" id="homeScreen">
+        <div class="header">
+            <div class="title">AI 声乐教练</div>
+            <div class="subtitle">Vocal Coach AI</div>
+            <div class="divider"></div>
+            <div class="tagline">伯克利音乐学院教学方法 × 实时AI反馈</div>
+            <div class="version-badge">V2.0 增强版 - 共鸣+呼吸检测</div>
+        </div>
+
+        <div class="content">
+            <!-- 快速开始 -->
+            <div class="card card-burgundy">
+                <div class="section-title">快速开始</div>
+                <button class="button" onclick="startPractice('breathing', '腹式呼吸')">呼吸法练习 <span class="new-badge">增强</span></button>
+                <button class="button" onclick="startPractice('resonance', '共鸣训练')">共鸣腔训练 <span class="new-badge">新</span></button>
+                <button class="button" onclick="startPractice('vocal', '胸声')">声带震动</button>
+                <button class="button" onclick="startPractice('pitch', '音准训练 - C4')">音准训练</button>
+            </div>
+
+            <!-- 呼吸法模块 -->
+            <div class="card">
+                <div class="section-title">🫁 呼吸法训练 <span class="new-badge">增强检测</span></div>
+                <div class="module-description">
+                    正确的呼吸是声乐的基础。<strong>新增:</strong> 实时检测呼吸类型（腹式/胸式/锁骨）,分析肩部运动和横膈膜使用
+                </div>
+                <div class="technique-grid">
+                    <div class="technique-card" onclick="startPractice('breathing', '腹式呼吸')">
+                        <div class="technique-icon">🌊</div>
+                        <div class="technique-title">腹式呼吸</div>
+                        <div class="technique-description">深层呼吸支持</div>
+                    </div>
+                    <div class="technique-card" onclick="startPractice('breathing', '胸式呼吸')">
+                        <div class="technique-icon">💨</div>
+                        <div class="technique-title">胸式呼吸</div>
+                        <div class="technique-description">扩展胸腔</div>
+                    </div>
+                    <div class="technique-card" onclick="startPractice('breathing', '混合呼吸')">
+                        <div class="technique-icon">🎵</div>
+                        <div class="technique-title">混合呼吸</div>
+                        <div class="technique-description">全面呼吸控制</div>
+                    </div>
+                    <div class="technique-card" onclick="startPractice('breathing', '瑜伽呼吸')">
+                        <div class="technique-icon">🧘</div>
+                        <div class="technique-title">瑜伽呼吸</div>
+                        <div class="technique-description">放松与控制</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 共鸣腔模块 (新增) -->
+            <div class="card">
+                <div class="section-title">🔔 共鸣腔训练 <span class="new-badge">新功能</span></div>
+                <div class="module-description">
+                    <strong>新增:</strong> 实时检测共鸣腔使用情况（头腔/鼻腔/口腔/胸腔）,分析声音特质和投射力
+                </div>
+                <div class="technique-grid">
+                    <div class="technique-card" onclick="startPractice('resonance', '胸腔共鸣')">
+                        <div class="technique-icon">💪</div>
+                        <div class="technique-title">胸腔共鸣</div>
+                        <div class="technique-description">浑厚有力</div>
+                    </div>
+                    <div class="technique-card" onclick="startPractice('resonance', '头腔共鸣')">
+                        <div class="technique-icon">✨</div>
+                        <div class="technique-title">头腔共鸣</div>
+                        <div class="technique-description">明亮穿透</div>
+                    </div>
+                    <div class="technique-card" onclick="startPractice('resonance', '口腔共鸣')">
+                        <div class="technique-icon">🗣️</div>
+                        <div class="technique-title">口腔共鸣</div>
+                        <div class="technique-description">清晰圆润</div>
+                    </div>
+                    <div class="technique-card" onclick="startPractice('resonance', '混合共鸣')">
+                        <div class="technique-icon">🎶</div>
+                        <div class="technique-title">混合共鸣</div>
+                        <div class="technique-description">平衡丰富</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 声带震动模块 -->
+            <div class="card">
+                <div class="section-title">🎤 声带震动技巧</div>
+                <div class="module-description">
+                    学习不同的发声方式,掌握胸声、头声、混声等技巧
+                </div>
+                <div class="technique-grid">
+                    <div class="technique-card" onclick="startPractice('vocal', '胸声')">
+                        <div class="technique-icon">💪</div>
+                        <div class="technique-title">胸声</div>
+                        <div class="technique-description">浑厚有力</div>
+                    </div>
+                    <div class="technique-card" onclick="startPractice('vocal', '头声')">
+                        <div class="technique-icon">✨</div>
+                        <div class="technique-title">头声</div>
+                        <div class="technique-description">轻盈明亮</div>
+                    </div>
+                    <div class="technique-card" onclick="startPractice('vocal', '混声')">
+                        <div class="technique-icon">🎶</div>
+                        <div class="technique-title">混声</div>
+                        <div class="technique-description">平衡过渡</div>
+                    </div>
+                    <div class="technique-card" onclick="startPractice('vocal', '假声')">
+                        <div class="technique-icon">🌟</div>
+                        <div class="technique-title">假声</div>
+                        <div class="technique-description">高音飘逸</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer">
+                🎼 专业声乐训练,随时随地练习<br>
+                <small>V2.0 新增: 共鸣腔检测 + 呼吸模式识别 + 音色分析</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- 练习页面 -->
+    <div class="container practice-screen" id="practiceScreen">
+        <div class="practice-header">
+            <div class="practice-title" id="practiceTitle">呼吸法练习</div>
+            <div id="practiceTechnique" style="font-size: 16px; color: #F4E4C1; margin-bottom: 16px;">腹式呼吸</div>
+            <button class="button back-button" onclick="backToHome()">结束练习</button>
+            <div class="score-container">
+                <span class="score-label">当前评分</span>
+                <span class="score-value" id="currentScore">85</span>
+                <span class="score-out">/100</span>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- 综合诊断 (新增) -->
+            <div class="diagnosis-panel diagnosis-none" id="diagnosisPanel">
+                <div class="diagnosis-icon" id="diagnosisIcon">✓</div>
+                <div class="diagnosis-text" id="diagnosisText">技术良好！继续保持练习</div>
+                <div class="diagnosis-focus" id="diagnosisFocus">当前重点: 保持稳定</div>
+            </div>
+
+            <!-- 摄像头 -->
+            <div class="card">
+                <div class="feedback-title"><span class="live-indicator"></span>实时视频</div>
+                <div class="camera-container">
+                    <video id="video" autoplay playsinline></video>
+                    <div class="camera-overlay" id="cameraOverlay">
+                        点击"启动摄像头"查看实时画面
+                    </div>
+                </div>
+                <button class="button" onclick="startCamera()" id="cameraButton">启动摄像头</button>
+            </div>
+
+            <!-- 呼吸分析面板 (新增) -->
+            <div class="feedback-section" id="breathingCard">
+                <div class="feedback-title">🫁 呼吸分析 <span class="new-badge">新</span></div>
+
+                <!-- 呼吸状态指示 -->
+                <div class="breathing-indicator">
+                    <div class="breath-circle breathing-animation" id="breathCircle">
+                        <div id="breathPhase">吸气</div>
+                        <div style="font-size: 10px;">Inhale</div>
+                    </div>
+                    <div>
+                        <div class="breath-type-badge breath-type-good" id="breathTypeBadge">
+                            <span>✓</span>
+                            <span id="breathTypeText">腹式呼吸</span>
+                        </div>
+                        <div style="font-size: 12px; color: #5D4037; margin-top: 8px; text-align: center;">
+                            Diaphragmatic
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 呼吸波形 -->
+                <div class="waveform" id="breathWaveform">
+                    <!-- 动态生成 -->
+                </div>
+
+                <!-- 呼吸评分 -->
+                <div class="metric-bar">
+                    <span class="metric-label">横膈膜使用</span>
+                    <div class="bar-container">
+                        <div class="bar-fill" id="diaphragmBar" style="width: 85%; background: #4CAF50;"></div>
+                    </div>
+                    <span class="metric-value" id="diaphragmValue">85%</span>
+                </div>
+                <div class="metric-bar">
+                    <span class="metric-label">肩部稳定</span>
+                    <div class="bar-container">
+                        <div class="bar-fill" id="shoulderBar" style="width: 90%; background: #4CAF50;"></div>
+                    </div>
+                    <span class="metric-value" id="shoulderValue">90%</span>
+                </div>
+                <div class="metric-bar">
+                    <span class="metric-label">呼吸深度</span>
+                    <div class="bar-container">
+                        <div class="bar-fill" id="depthBar" style="width: 75%; background: #D4AF37;"></div>
+                    </div>
+                    <span class="metric-value" id="depthValue">75%</span>
+                </div>
+                <div class="metric-bar">
+                    <span class="metric-label">呼吸控制</span>
+                    <div class="bar-container">
+                        <div class="bar-fill" id="controlBar" style="width: 80%; background: #4CAF50;"></div>
+                    </div>
+                    <span class="metric-value" id="controlValue">80%</span>
+                </div>
+
+                <div class="feedback-text" id="breathingFeedback">
+                    ✓ 腹式呼吸良好！保持横膈膜参与
+                </div>
+            </div>
+
+            <!-- 共鸣腔分析面板 (新增) -->
+            <div class="feedback-section" id="resonanceCard">
+                <div class="feedback-title">🔔 共鸣腔分析 <span class="new-badge">新</span></div>
+
+                <!-- 共鸣腔可视化 -->
+                <div class="resonance-body">
+                    <div class="cavity-zone cavity-head" id="cavityHead" style="opacity: 0.5;">头腔</div>
+                    <div class="cavity-zone cavity-nasal" id="cavityNasal" style="opacity: 0.3;">鼻腔</div>
+                    <div class="cavity-zone cavity-oral" id="cavityOral" style="opacity: 0.7;">口腔</div>
+                    <div class="cavity-zone cavity-chest" id="cavityChest" style="opacity: 0.8;">胸腔</div>
+                    <div class="dominant-badge" id="dominantCavity">胸腔主导</div>
+                </div>
+
+                <!-- 共鸣腔使用条 -->
+                <div class="metric-bar">
+                    <span class="metric-label">头腔</span>
+                    <div class="bar-container">
+                        <div class="bar-fill" id="headBar" style="width: 50%; background: #9C27B0;"></div>
+                    </div>
+                    <span class="metric-value" id="headValue">50%</span>
+                </div>
+                <div class="metric-bar">
+                    <span class="metric-label">口腔</span>
+                    <div class="bar-container">
+                        <div class="bar-fill" id="oralBar" style="width: 70%; background: #4CAF50;"></div>
+                    </div>
+                    <span class="metric-value" id="oralValue">70%</span>
+                </div>
+                <div class="metric-bar">
+                    <span class="metric-label">鼻腔</span>
+                    <div class="bar-container">
+                        <div class="bar-fill" id="nasalBar" style="width: 30%; background: #2196F3;"></div>
+                    </div>
+                    <span class="metric-value" id="nasalValue">30%</span>
+                </div>
+                <div class="metric-bar">
+                    <span class="metric-label">胸腔</span>
+                    <div class="bar-container">
+                        <div class="bar-fill" id="chestBar" style="width: 80%; background: #FF5722;"></div>
+                    </div>
+                    <span class="metric-value" id="chestValue">80%</span>
+                </div>
+
+                <div class="feedback-text" id="resonanceFeedback">
+                    💡 建议: 增加头腔共鸣,抬高软腭,让声音更加明亮
+                </div>
+            </div>
+
+            <!-- 音色分析面板 (新增) -->
+            <div class="feedback-section" id="timbreCard">
+                <div class="feedback-title">🎵 音色分析 <span class="new-badge">新</span></div>
+
+                <!-- 音色特质 -->
+                <div class="timbre-display">
+                    <div class="timbre-primary" id="timbrePrimary">温暖</div>
+                    <div class="timbre-secondary" id="timbreSecondary">+ 丰富</div>
+                </div>
+
+                <!-- 声区 -->
+                <div style="text-align: center; margin-bottom: 16px;">
+                    <span style="font-size: 14px; color: #5D4037; margin-right: 8px;">当前声区:</span>
+                    <span class="register-badge register-chest" id="registerBadge">胸声</span>
+                </div>
+
+                <!-- 音色指标 -->
+                <div class="metric-bar">
+                    <span class="metric-label">亮度</span>
+                    <div class="bar-container">
+                        <div class="bar-fill" id="brightnessBar" style="width: 65%; background: #FFC107;"></div>
+                    </div>
+                    <span class="metric-value" id="brightnessValue">65</span>
+                </div>
+                <div class="metric-bar">
+                    <span class="metric-label">温暖</span>
+                    <div class="bar-container">
+                        <div class="bar-fill" id="warmthBar" style="width: 78%; background: #FF9800;"></div>
+                    </div>
+                    <span class="metric-value" id="warmthValue">78</span>
+                </div>
+                <div class="metric-bar">
+                    <span class="metric-label">丰富</span>
+                    <div class="bar-container">
+                        <div class="bar-fill" id="richnessBar" style="width: 72%; background: #D4AF37;"></div>
+                    </div>
+                    <span class="metric-value" id="richnessValue">72</span>
+                </div>
+                <div class="metric-bar">
+                    <span class="metric-label">清晰</span>
+                    <div class="bar-container">
+                        <div class="bar-fill" id="clarityBar" style="width: 80%; background: #4CAF50;"></div>
+                    </div>
+                    <span class="metric-value" id="clarityValue">80</span>
+                </div>
+
+                <!-- 投射力 -->
+                <div style="font-size: 14px; font-weight: 600; color: #800020; margin: 16px 0 8px;">投射力 Projection</div>
+                <div class="projection-grid">
+                    <div class="projection-item">
+                        <div class="projection-circle" id="powerCircle" style="border-color: #4CAF50; color: #4CAF50;">75</div>
+                        <div class="projection-label">力量</div>
+                    </div>
+                    <div class="projection-item">
+                        <div class="projection-circle" id="carryCircle" style="border-color: #D4AF37; color: #D4AF37;">68</div>
+                        <div class="projection-label">穿透力</div>
+                    </div>
+                    <div class="projection-item">
+                        <div class="projection-circle" id="sustainCircle" style="border-color: #2196F3; color: #2196F3;">82</div>
+                        <div class="projection-label">持续力</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 音准可视化 (仅音准训练显示) -->
+            <div class="card" id="pitchCard" style="display: none;">
+                <div class="note-display">
+                    <div class="note-item">
+                        <div class="note-label">目标音</div>
+                        <div class="note-value">C4</div>
+                    </div>
+                    <div class="note-item">
+                        <div class="note-label">当前音</div>
+                        <div class="note-value current-note" id="currentNote">C4</div>
+                    </div>
+                    <div class="cents-value" id="centsValue">+3 cents</div>
+                </div>
+                <div class="pitch-meter">
+                    <div class="center-line"></div>
+                    <div class="scale-marks">
+                        <span>-50</span>
+                        <span>-25</span>
+                        <span>0</span>
+                        <span>+25</span>
+                        <span>+50</span>
+                    </div>
+                    <div class="pitch-indicator" id="pitchIndicator"></div>
+                </div>
+                <div class="accuracy-label" id="accuracyLabel">⭐⭐⭐ 完美!</div>
+                <div class="metric-bar">
+                    <span class="metric-label">音量</span>
+                    <div class="bar-container">
+                        <div class="bar-fill" style="width: 80%; background: #4CAF50;"></div>
+                    </div>
+                    <span class="metric-value">80%</span>
+                </div>
+                <div class="metric-bar">
+                    <span class="metric-label">稳定性</span>
+                    <div class="bar-container">
+                        <div class="bar-fill" style="width: 95%; background: #50C878;"></div>
+                    </div>
+                    <span class="metric-value">95%</span>
+                </div>
+            </div>
+
+            <!-- 视觉反馈 -->
+            <div class="feedback-section">
+                <div class="feedback-title">📊 口型分析</div>
+                <div class="metric-bar">
+                    <span class="metric-label">张口度</span>
+                    <div class="bar-container">
+                        <div class="bar-fill" id="openness" style="width: 80%; background: #50C878;"></div>
+                    </div>
+                    <span class="metric-value">80%</span>
+                </div>
+                <div class="metric-bar">
+                    <span class="metric-label">口型宽度</span>
+                    <div class="bar-container">
+                        <div class="bar-fill" style="width: 75%; background: #0F52BA;"></div>
+                    </div>
+                    <span class="metric-value">75%</span>
+                </div>
+                <div class="metric-bar">
+                    <span class="metric-label">嘴唇圆度</span>
+                    <div class="bar-container">
+                        <div class="bar-fill" style="width: 60%; background: #D4AF37;"></div>
+                    </div>
+                    <span class="metric-value">60%</span>
+                </div>
+                <div class="feedback-text">
+                    ✓ 口型标准!保持这个状态
+                </div>
+            </div>
+
+            <!-- AI建议 -->
+            <div class="card">
+                <div class="section-title">🎵 教练建议</div>
+                <div class="suggestion-card" id="suggestion1">
+                    <span class="priority-badge" style="background: #F44336;">重要</span>
+                    <div class="suggestion-message" id="suggestionMsg1">腹部支持不够</div>
+                    <div class="suggestion-action" id="suggestionAction1">💡 使用腹式呼吸,吸气时腹部自然外推</div>
+                </div>
+                <div class="suggestion-card" id="suggestion2">
+                    <span class="priority-badge" style="background: #FF9800;">中等</span>
+                    <div class="suggestion-message" id="suggestionMsg2">增加头腔共鸣</div>
+                    <div class="suggestion-action" id="suggestionAction2">💡 抬高软腭,想象声音从头顶发出</div>
+                </div>
+            </div>
+
+            <div class="footer">
+                🎵 保持练习,持续进步!<br>
+                <small>AI分析: 共鸣腔 + 呼吸模式 + 音色特质</small>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let cameraStream = null;
+        let breathingInterval = null;
+        let analysisInterval = null;
+
+        // 呼吸状态
+        let breathPhase = 'inhale';
+        let breathHistory = [];
+        const maxBreathHistory = 30;
+
+        function startPractice(type, technique) {
+            document.getElementById('homeScreen').style.display = 'none';
+            document.getElementById('practiceScreen').style.display = 'block';
+            document.getElementById('practiceTechnique').textContent = technique;
+
+            // 根据类型显示/隐藏面板
+            const breathingCard = document.getElementById('breathingCard');
+            const resonanceCard = document.getElementById('resonanceCard');
+            const timbreCard = document.getElementById('timbreCard');
+            const pitchCard = document.getElementById('pitchCard');
+
+            breathingCard.style.display = 'block';
+            resonanceCard.style.display = 'block';
+            timbreCard.style.display = 'block';
+            pitchCard.style.display = 'none';
+
+            if (type === 'pitch') {
+                document.getElementById('practiceTitle').textContent = '音准训练';
+                pitchCard.style.display = 'block';
+                animatePitch();
+            } else if (type === 'breathing') {
+                document.getElementById('practiceTitle').textContent = '呼吸法练习';
+                // 呼吸练习重点显示呼吸面板
+            } else if (type === 'resonance') {
+                document.getElementById('practiceTitle').textContent = '共鸣腔训练';
+                // 共鸣练习重点显示共鸣面板
+            } else {
+                document.getElementById('practiceTitle').textContent = '声带震动练习';
+            }
+
+            // 初始化呼吸波形
+            initBreathWaveform();
+
+            // 启动动画
+            animateScore();
+            animateMetrics();
+            animateBreathing();
+            animateResonance();
+            animateTimbre();
+        }
+
+        function backToHome() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+            if (breathingInterval) {
+                clearInterval(breathingInterval);
+                breathingInterval = null;
+            }
+            if (analysisInterval) {
+                clearInterval(analysisInterval);
+                analysisInterval = null;
+            }
+            document.getElementById('homeScreen').style.display = 'block';
+            document.getElementById('practiceScreen').style.display = 'none';
+            document.getElementById('cameraOverlay').style.display = 'flex';
+            document.getElementById('cameraButton').style.display = 'block';
+        }
+
+        async function startCamera() {
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'user' },
+                    audio: true
+                });
+                const video = document.getElementById('video');
+                video.srcObject = cameraStream;
+                document.getElementById('cameraOverlay').style.display = 'none';
+                document.getElementById('cameraButton').style.display = 'none';
+            } catch (err) {
+                alert('无法访问摄像头和麦克风。请确保已授予权限,或者继续查看界面演示。');
+            }
+        }
+
+        function initBreathWaveform() {
+            const waveform = document.getElementById('breathWaveform');
+            waveform.innerHTML = '';
+            for (let i = 0; i < maxBreathHistory; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'wave-bar';
+                bar.style.height = '30px';
+                waveform.appendChild(bar);
+            }
+        }
+
+        function updateBreathWaveform(value) {
+            breathHistory.push(value);
+            if (breathHistory.length > maxBreathHistory) {
+                breathHistory.shift();
+            }
+
+            const waveform = document.getElementById('breathWaveform');
+            const bars = waveform.querySelectorAll('.wave-bar');
+
+            breathHistory.forEach((val, i) => {
+                if (bars[i]) {
+                    const height = 10 + val * 50;
+                    bars[i].style.height = height + 'px';
+
+                    // 颜色根据值变化
+                    if (val > 0.7) {
+                        bars[i].style.background = '#2196F3';
+                    } else if (val > 0.4) {
+                        bars[i].style.background = '#D4AF37';
+                    } else {
+                        bars[i].style.background = '#800020';
+                    }
+                }
+            });
+        }
+
+        function animateScore() {
+            let score = 75;
+            const scoreEl = document.getElementById('currentScore');
+            setInterval(() => {
+                score += Math.floor(Math.random() * 7) - 3;
+                score = Math.max(60, Math.min(95, score));
+                scoreEl.textContent = score;
+            }, 2000);
+        }
+
+        function animateMetrics() {
+            setInterval(() => {
+                const openness = document.getElementById('openness');
+                const width = Math.random() * 30 + 70;
+                openness.style.width = width + '%';
+            }, 1500);
+        }
+
+        function animateBreathing() {
+            const circle = document.getElementById('breathCircle');
+            const phaseEl = document.getElementById('breathPhase');
+            const typeBadge = document.getElementById('breathTypeBadge');
+            const typeText = document.getElementById('breathTypeText');
+
+            const phases = [
+                { phase: 'inhale', text: '吸气', class: 'inhale' },
+                { phase: 'hold', text: '屏息', class: 'hold' },
+                { phase: 'exhale', text: '呼气', class: 'exhale' },
+            ];
+
+            let phaseIndex = 0;
+
+            breathingInterval = setInterval(() => {
+                const current = phases[phaseIndex];
+                phaseEl.textContent = current.text;
+                circle.className = 'breath-circle ' + current.class;
+
+                // 更新呼吸类型
+                const types = [
+                    { type: '腹式呼吸', class: 'breath-type-good', icon: '✓' },
+                    { type: '混合呼吸', class: 'breath-type-warning', icon: '~' },
+                    { type: '腹式呼吸', class: 'breath-type-good', icon: '✓' },
+                ];
+                const randomType = types[Math.floor(Math.random() * types.length)];
+                typeText.textContent = randomType.type;
+                typeBadge.className = 'breath-type-badge ' + randomType.class;
+                typeBadge.querySelector('span').textContent = randomType.icon;
+
+                // 更新评分条
+                const diaphragm = 70 + Math.random() * 25;
+                const shoulder = 80 + Math.random() * 18;
+                const depth = 60 + Math.random() * 30;
+                const control = 70 + Math.random() * 25;
+
+                document.getElementById('diaphragmBar').style.width = diaphragm + '%';
+                document.getElementById('diaphragmValue').textContent = Math.round(diaphragm) + '%';
+                document.getElementById('shoulderBar').style.width = shoulder + '%';
+                document.getElementById('shoulderValue').textContent = Math.round(shoulder) + '%';
+                document.getElementById('depthBar').style.width = depth + '%';
+                document.getElementById('depthValue').textContent = Math.round(depth) + '%';
+                document.getElementById('controlBar').style.width = control + '%';
+                document.getElementById('controlValue').textContent = Math.round(control) + '%';
+
+                // 更新波形
+                const waveValue = current.phase === 'inhale' ? 0.8 : current.phase === 'exhale' ? 0.3 : 0.5;
+                updateBreathWaveform(waveValue + (Math.random() - 0.5) * 0.2);
+
+                phaseIndex = (phaseIndex + 1) % phases.length;
+            }, 2000);
+        }
+
+        function animateResonance() {
+            setInterval(() => {
+                // 随机更新共鸣腔数值
+                const head = 30 + Math.random() * 50;
+                const oral = 50 + Math.random() * 40;
+                const nasal = 20 + Math.random() * 30;
+                const chest = 60 + Math.random() * 35;
+
+                // 更新条形图
+                document.getElementById('headBar').style.width = head + '%';
+                document.getElementById('headValue').textContent = Math.round(head) + '%';
+                document.getElementById('oralBar').style.width = oral + '%';
+                document.getElementById('oralValue').textContent = Math.round(oral) + '%';
+                document.getElementById('nasalBar').style.width = nasal + '%';
+                document.getElementById('nasalValue').textContent = Math.round(nasal) + '%';
+                document.getElementById('chestBar').style.width = chest + '%';
+                document.getElementById('chestValue').textContent = Math.round(chest) + '%';
+
+                // 更新可视化透明度
+                document.getElementById('cavityHead').style.opacity = head / 100;
+                document.getElementById('cavityOral').style.opacity = oral / 100;
+                document.getElementById('cavityNasal').style.opacity = nasal / 100;
+                document.getElementById('cavityChest').style.opacity = chest / 100;
+
+                // 更新主导腔体
+                const max = Math.max(head, oral, nasal, chest);
+                let dominant = '混合';
+                if (max === head) dominant = '头腔';
+                else if (max === oral) dominant = '口腔';
+                else if (max === nasal) dominant = '鼻腔';
+                else if (max === chest) dominant = '胸腔';
+                document.getElementById('dominantCavity').textContent = dominant + '主导';
+
+                // 更新反馈
+                const feedbacks = [
+                    '💡 建议: 增加头腔共鸣,抬高软腭,让声音更加明亮',
+                    '✓ 共鸣平衡良好,继续保持',
+                    '💡 建议: 适当减少鼻腔共鸣,软腭抬高一些',
+                    '💡 建议: 增加胸腔共鸣,让声音更加浑厚',
+                ];
+                document.getElementById('resonanceFeedback').textContent = feedbacks[Math.floor(Math.random() * feedbacks.length)];
+
+            }, 2500);
+        }
+
+        function animateTimbre() {
+            setInterval(() => {
+                // 音色特质
+                const characters = ['温暖', '明亮', '圆润', '丰富', '辉煌'];
+                const secondary = ['+ 丰富', '+ 清晰', '+ 温暖', ''];
+                document.getElementById('timbrePrimary').textContent = characters[Math.floor(Math.random() * characters.length)];
+                document.getElementById('timbreSecondary').textContent = secondary[Math.floor(Math.random() * secondary.length)];
+
+                // 声区
+                const registers = [
+                    { name: '胸声', class: 'register-chest' },
+                    { name: '混声', class: 'register-mix' },
+                    { name: '头声', class: 'register-head' },
+                ];
+                const reg = registers[Math.floor(Math.random() * registers.length)];
+                const badge = document.getElementById('registerBadge');
+                badge.textContent = reg.name;
+                badge.className = 'register-badge ' + reg.class;
+
+                // 音色指标
+                const brightness = 50 + Math.random() * 40;
+                const warmth = 60 + Math.random() * 35;
+                const richness = 55 + Math.random() * 40;
+                const clarity = 65 + Math.random() * 30;
+
+                document.getElementById('brightnessBar').style.width = brightness + '%';
+                document.getElementById('brightnessValue').textContent = Math.round(brightness);
+                document.getElementById('warmthBar').style.width = warmth + '%';
+                document.getElementById('warmthValue').textContent = Math.round(warmth);
+                document.getElementById('richnessBar').style.width = richness + '%';
+                document.getElementById('richnessValue').textContent = Math.round(richness);
+                document.getElementById('clarityBar').style.width = clarity + '%';
+                document.getElementById('clarityValue').textContent = Math.round(clarity);
+
+                // 投射力
+                const power = 60 + Math.random() * 35;
+                const carry = 55 + Math.random() * 35;
+                const sustain = 70 + Math.random() * 25;
+
+                const getColor = (val) => val >= 70 ? '#4CAF50' : val >= 50 ? '#D4AF37' : '#FF9800';
+
+                const powerCircle = document.getElementById('powerCircle');
+                powerCircle.textContent = Math.round(power);
+                powerCircle.style.borderColor = getColor(power);
+                powerCircle.style.color = getColor(power);
+
+                const carryCircle = document.getElementById('carryCircle');
+                carryCircle.textContent = Math.round(carry);
+                carryCircle.style.borderColor = getColor(carry);
+                carryCircle.style.color = getColor(carry);
+
+                const sustainCircle = document.getElementById('sustainCircle');
+                sustainCircle.textContent = Math.round(sustain);
+                sustainCircle.style.borderColor = getColor(sustain);
+                sustainCircle.style.color = getColor(sustain);
+
+                // 更新诊断
+                updateDiagnosis();
+
+            }, 3000);
+        }
+
+        function updateDiagnosis() {
+            const panel = document.getElementById('diagnosisPanel');
+            const icon = document.getElementById('diagnosisIcon');
+            const text = document.getElementById('diagnosisText');
+            const focus = document.getElementById('diagnosisFocus');
+
+            const diagnoses = [
+                { severity: 'none', icon: '✓', text: '技术良好！继续保持练习', focus: '当前重点: 保持稳定' },
+                { severity: 'mild', icon: '💡', text: '可以增加头腔共鸣', focus: '当前重点: 共鸣平衡' },
+                { severity: 'moderate', icon: '⚠️', text: '呼吸深度需要加强', focus: '当前重点: 呼吸技术' },
+                { severity: 'none', icon: '✓', text: '腹式呼吸使用正确', focus: '当前重点: 气息支撑' },
+            ];
+
+            const d = diagnoses[Math.floor(Math.random() * diagnoses.length)];
+
+            panel.className = 'diagnosis-panel diagnosis-' + d.severity;
+            icon.textContent = d.icon;
+            text.textContent = d.text;
+            focus.textContent = d.focus;
+        }
+
+        function animatePitch() {
+            const indicator = document.getElementById('pitchIndicator');
+            const noteEl = document.getElementById('currentNote');
+            const centsEl = document.getElementById('centsValue');
+            const accuracyEl = document.getElementById('accuracyLabel');
+
+            const notes = ['C4', 'C#4', 'D4'];
+            let position = 50;
+
+            setInterval(() => {
+                position = Math.random() * 100;
+                const cents = Math.floor((position - 50) * 1);
+
+                indicator.style.left = position + '%';
+
+                if (Math.abs(cents) <= 5) {
+                    indicator.style.background = '#4CAF50';
+                    accuracyEl.textContent = '⭐⭐⭐ 完美!';
+                    accuracyEl.style.color = '#4CAF50';
+                } else if (Math.abs(cents) <= 15) {
+                    indicator.style.background = '#8BC34A';
+                    accuracyEl.textContent = '⭐⭐ 良好';
+                    accuracyEl.style.color = '#8BC34A';
+                } else {
+                    indicator.style.background = '#FF9800';
+                    accuracyEl.textContent = '⭐ 可接受';
+                    accuracyEl.style.color = '#FF9800';
+                }
+
+                centsEl.textContent = (cents > 0 ? '+' : '') + cents + ' cents';
+                noteEl.textContent = notes[Math.floor(Math.random() * notes.length)];
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
